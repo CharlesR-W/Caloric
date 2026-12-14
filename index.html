@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Caloric</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <nav id="tabs"></nav>
+      <p id="brief"></p>
+      <div id="over" hidden>
+        <button type="button" class="quiet" data-act="ask">Start over</button>
+        <span class="sure">Start over? <button type="button" class="btn" data-act="yes">Yes</button><button type="button" class="btn" data-act="no">No</button></span>
+      </div>
+    </header>
+    <main id="middle">
+      <aside id="palette" hidden></aside>
+      <div id="stage">
+        <canvas id="scene"></canvas>
+        <div id="popover" hidden></div>
+      </div>
+    </main>
+    <section id="drum" hidden></section>
+    <footer id="bar"></footer>
+  </div>
+  <script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

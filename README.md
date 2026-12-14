@@ -1,5 +1,14 @@
 # Caloric
 
+**Play Chapter I in the browser: <https://charlesr-w.github.io/Caloric/>** (seven
+contracts, from working a mine engine's valves by hand to building one with a
+separate condenser). It is a static page: `index.html` runs from any web
+server with no build step. `npm test` runs the engine and contract tests;
+`node scripts/ui-check.mjs` drives the page in headless Chromium.
+
+The rest of this file describes the whole planned game, most of which is not
+built yet; `docs/MVP.md` describes what is.
+
 An engineering puzzle game about heat machinery, 1790–1910. Clients send
 contracts: lift water from a mine, make ice at sea, measure what a liquid is
 worth in foot-pounds, find out why an engine is short, liquefy air, then

@@ -1,0 +1,118 @@
+/* Colours mirror src/ui/theme.js (main.js sets the same variables from it at boot). */
+:root {
+  --paper: #efe6d2; --paperDark: #e4d8bd; --ink: #2b2622; --inkSoft: #5a5048;
+  --sepia: #8a6f4d; --rule: #c9b891; --interior: #d6cab0;
+  --ok: #4d7a4d; --fail: #a33a2a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--paper); color: var(--ink); font: 13px/1.2 var(--sans); user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.35; cursor: default; }
+svg { display: block; flex: none; }
+
+#app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100vh; }
+
+/* buttons that say what they do: an icon and a word */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  background: var(--paper); border: 1px solid var(--ink); border-radius: 3px;
+}
+.btn:hover:not(:disabled) { background: var(--paperDark); }
+.quiet { background: none; border: 0; padding: 4px 6px; color: var(--inkSoft); text-decoration: underline; text-underline-offset: 3px; }
+.quiet:hover { color: var(--ink); }
+
+/* --- top strip ----------------------------------------------------------- */
+#top { display: flex; align-items: center; gap: 18px; height: 42px; padding: 0 12px; border-bottom: 1px solid var(--rule); background: var(--paperDark); }
+#tabs { display: flex; gap: 4px; flex: none; }
+.tab {
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 4px;
+  background: none; border: 1px solid transparent; border-radius: 14px;
+  font-size: 11px; letter-spacing: 0.08em; color: var(--inkSoft); white-space: nowrap;
+}
+.tab b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; }
+.tab i { display: none; font-style: normal; font-size: 13px; color: var(--ok); margin-left: -2px; }
+.tab.passed i { display: inline; }
+.tab:hover { border-color: var(--rule); color: var(--ink); }
+.tab.on { background: var(--ink); color: var(--paper); }
+.tab.on i { color: #a9d3a0; }
+#brief { flex: 1; min-width: 0; margin: 0; font: italic 15px/1.15 var(--serif); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#over { flex: none; white-space: nowrap; }
+#over .sure { display: none; align-items: center; gap: 6px; }
+#over.ask .sure { display: inline-flex; }
+#over.ask [data-act=ask] { display: none; }
+#over .btn { height: 26px; padding: 0 10px; }
+@media (max-width: 1300px) { .tab:not(.on) span { display: none; } .tab:not(.on) { padding-right: 4px; } .tab.passed:not(.on) { padding-right: 8px; } }
+
+/* --- scene and palette --------------------------------------------------- */
+#middle { display: flex; min-height: 0; }
+#stage { position: relative; flex: 1; min-width: 0; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#palette { flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 8px 6px; border-right: 1px solid var(--rule); background: var(--paperDark); overflow: hidden; }
+#palette .tools { display: grid; grid-template-columns: 68px; gap: 4px; }
+#palette.two .tools { grid-template-columns: 68px 68px; }
+#palette .tools button, #palette .history button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 4px 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; font-size: 11px;
+}
+#palette .tools button { height: 62px; }
+#palette .tools canvas { display: block; }
+#palette .tools .ico { display: grid; place-items: center; width: 40px; height: 40px; }
+#palette .tools .ico svg { width: 24px; height: 24px; }
+#palette button:hover:not(:disabled) { border-color: var(--ink); }
+#palette button.on { border: 2px solid var(--ink); background: #fff8e8; }
+#palette .history { display: grid; grid-template-columns: 1fr; gap: 4px; }
+#palette.two .history { grid-template-columns: 1fr 1fr; }
+#palette .history button { flex-direction: row; gap: 5px; height: 30px; color: var(--inkSoft); }
+/* a short window: the fourteen tools of the last contract must leave room for undo and redo */
+@media (max-height: 760px) { #palette .tools button { height: 56px; padding: 0; gap: 0; } }
+
+/* --- the card beside a selected part ------------------------------------- */
+#popover {
+  position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 8px; padding: 8px;
+  background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; box-shadow: 2px 3px 0 rgba(43, 38, 34, 0.18);
+}
+#popover .row { display: flex; align-items: center; gap: 8px; }
+#popover .row span { width: 52px; }
+#popover .row output { width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+#popover input[type=range] { width: 120px; accent-color: var(--ink); }
+#popover .tracks { display: flex; gap: 4px; }
+#popover .tracks button { width: 26px; height: 26px; padding: 0; border: 2px solid var(--c); border-radius: 3px; background: var(--paper); color: var(--c); font-weight: 700; }
+#popover .tracks button.on { background: var(--c); color: var(--paper); }
+#popover .tracks .none { --c: var(--inkSoft); width: auto; padding: 0 8px; font-weight: 400; }
+#popover .del { align-self: flex-start; height: 28px; padding: 0 10px 0 8px; }
+
+/* --- drum ---------------------------------------------------------------- */
+#drum { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 4px 16px 6px; border-top: 1px solid var(--rule); }
+#drum .drum-grid { flex: 1; min-width: 0; max-width: 1180px; display: block; touch-action: none; cursor: pointer; }
+#drum .period { flex: none; display: grid; grid-template-columns: 28px 44px 28px; align-items: center; justify-items: center; row-gap: 4px; }
+#drum .period button { width: 28px; height: 28px; padding: 0; background: var(--paper); border: 1px solid var(--ink); border-radius: 3px; font-size: 17px; line-height: 1; }
+#drum .period button:hover { background: var(--paperDark); }
+#drum .period output { font-size: 15px; font-variant-numeric: tabular-nums; }
+#drum .period small { grid-column: 1 / -1; font-size: 11px; color: var(--inkSoft); }
+
+/* --- bottom bar ---------------------------------------------------------- */
+#bar { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px; border-top: 1px solid var(--rule); background: var(--paperDark); }
+#bar .play { width: 96px; justify-content: center; background: var(--ink); color: var(--paper); }
+#bar .play:hover { background: #45403a; }
+#bar .speeds { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
+#bar .speeds button { height: 30px; min-width: 40px; padding: 0 8px; background: var(--paper); border: 0; border-left: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+#bar .speeds button:first-child { border-left: 0; }
+#bar .speeds button.on { background: var(--ink); color: var(--paper); }
+#bar .clock { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 460px; min-width: 120px; margin-left: 8px; color: var(--inkSoft); }
+#bar .clock-bar { flex: 1; height: 10px; border: 1px solid var(--ink); border-radius: 5px; background: var(--paper); overflow: hidden; }
+#bar .clock-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+#bar .result { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+#bar .result .mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--paper); }
+#bar .result.pass .mark { background: var(--ok); }
+#bar .result.fail .mark { background: var(--fail); }
+#bar .result.fail { color: var(--fail); }
+#bar .next { background: var(--ok); border-color: var(--ok); color: var(--paper); font-weight: 600; }
+#bar .next:hover { background: #3f6a3f; }
+#bar .spacer { flex: 1; }
+#bar .mock { font-size: 11px; color: var(--sepia); letter-spacing: 0.06em; }

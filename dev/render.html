@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Caloric renderer</title>
+<link rel="icon" href="data:,">
+<!-- Dev page for src/ui/draw. Query: ?plant=ref|zoo|empty  ?t=2.5 (freeze)  ?state=edit (snap null + overlays)  ?hand=1  ?icons=1
+     ?mine=2.4  ?coal=0.3  ?fire=0  ?c1.steam=0.05&c1.wet=1 (override any snapshot value)  ?speed=0.5  ?bench=1 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #f4ecd8; overflow: hidden; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ms { position: absolute; left: 8px; top: 6px; font: 12px ui-monospace, monospace; color: #6b5d4a; }
+  #icons { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; max-width: 420px; }
+  #icons canvas { width: 56px; height: 56px; background: #f4ecd8; border: 1px solid #b9a98a; border-radius: 4px; }
+</style>
+<canvas id="scene"></canvas>
+<div id="ms"></div>
+<div id="icons"></div>
+<script type="module">
+  import { SITE, referenceEngine } from '../src/contracts/ch1.js';
+  import { validate } from '../src/engine/layout.js';
+  import { createRenderer } from '../src/ui/draw/index.js';
+  import { fakeSnap, zooPlant } from './fake-snap.js';
+
+  const q = new URLSearchParams(location.search);
+  const num = (k) => (q.has(k) ? +q.get(k) : undefined);
+  const which = q.get('plant') || 'ref';
+  const site = SITE;
+  const plant = which === 'zoo' ? zooPlant() : which === 'empty' ? { parts: [], pipes: {}, drum: { period: 8, slots: 24, tracks: {} }, fixed: [] } : referenceEngine();
+  const set = {};
+  for (const [k, v] of q) if (k.includes('.')) set[k] = +v;
+  const opts = { script: which, mine: num('mine'), coal: num('coal'), fire: num('fire'), trialCoal: 60, set };
+  const edit = q.get('state') === 'edit';
+  try { const pr = validate(site, plant); if (pr?.length) console.log('layout problems', JSON.stringify(pr)); } catch (e) { console.log('validate threw', e.message); }
+
+  const canvas = document.getElementById('scene');
+  const R = createRenderer(canvas);
+  R.fit(site);
+  addEventListener('resize', () => R.fit(site));
+
+  const ui = { hover: null, selected: null, ghost: null, pipeDraft: null, problems: [], hint: null, trial: { duration: 240, coal: 60 }, tool: null, running: !edit, hand: q.get('hand') === '1' };
+  if (edit && which === 'zoo') {
+    Object.assign(ui, { problems: [{ kind: 'not-under-beam', cells: [[0, 5], [1, 5], [0, 6], [1, 6], [0, 7], [1, 7]], partId: 'c3' }], selected: 't1', hint: 'vT' });
+  } else if (edit) {
+    Object.assign(ui, {
+      hover: { x: 17, y: 8 }, selected: 'c1', hint: 'vA',
+      ghost: { part: { id: 'g', type: 'tank', size: 'M', x: 16, y: 8 }, ok: true },
+      pipeDraft: [[13, 5], [14, 5], [14, 6], [14, 7], [14, 8], [15, 8]],
+      problems: [{ kind: 'open-end', cells: [[13, 10]] }],
+    });
+    if (q.get('ghost') === 'bad') ui.ghost = { part: { id: 'g', type: 'cylinder', size: 'S', x: 12, y: 8 }, ok: false };
+  }
+  canvas.addEventListener('mousemove', (e) => { if (edit) ui.hover = R.toCell(e.offsetX, e.offsetY); });
+
+  const frame = (t) => R.draw({ site, plant, snap: edit ? null : fakeSnap(site, plant, t, opts), time: t, ui });
+  const ms = document.getElementById('ms');
+
+  if (q.has('icons')) {
+    const box = document.getElementById('icons');
+    for (const tool of ['select', 'erase', 'pipe', 'cam', 'check', 'boiler', 'furnace', 'cylinder-L', 'cylinder-S', 'cylinder-P', 'tank-S', 'tank-M', 'thermo', 'gauge']) {
+      const c = document.createElement('canvas');
+      c.title = tool; box.append(c); R.icon(c, tool);
+    }
+  }
+
+  if (q.has('bench')) {
+    const t0 = performance.now();
+    for (let i = 0; i < 240; i++) frame(i / 60);
+    ms.textContent = ((performance.now() - t0) / 240).toFixed(2) + ' ms per frame';
+  } else if (q.has('t')) {
+    const t = +q.get('t');
+    for (let i = 150; i >= 0; i--) frame(t - i / 60);   // warm up so moving things are where they would be
+  } else {
+    const speed = num('speed') ?? 1;
+    let acc = 0, n = 0;
+    const loop = (now) => {
+      const t0 = performance.now();
+      frame((now / 1000) * speed);
+      acc += performance.now() - t0;
+      if (++n === 30) { ms.textContent = (acc / n).toFixed(1) + ' ms'; acc = 0; n = 0; }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+</script>
